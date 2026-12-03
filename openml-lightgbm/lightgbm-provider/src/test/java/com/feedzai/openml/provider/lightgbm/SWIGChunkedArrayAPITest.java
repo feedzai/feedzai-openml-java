@@ -149,6 +149,12 @@ public class SWIGChunkedArrayAPITest {
         }
         lightgbmlib.intArray_setitem(chunkSizes, numChunks-1, (int)chunkedArray.get_last_chunk_add_count());
 
+        // LightGBM >= 4 takes one row-major flag per chunk.
+        SWIGTYPE_p_int rowMajor = lightgbmlib.new_intArray(numChunks);
+        for (int i = 0; i < numChunks; ++i) {
+            lightgbmlib.intArray_setitem(rowMajor, i, 1);
+        }
+
         final SWIGTYPE_p_p_void swigOutDatasetHandlePtr = lightgbmlib.voidpp_handle();
 
         final int returnCodeLGBM = lightgbmlib.LGBM_DatasetCreateFromMats(
@@ -157,11 +163,13 @@ public class SWIGChunkedArrayAPITest {
                 lightgbmlibConstants.C_API_DTYPE_FLOAT64,
                 chunkSizes,
                 numFeatures,
-                1,
+                rowMajor,
                 "", // parameters
                 null,
                 swigOutDatasetHandlePtr
         );
+        lightgbmlib.delete_intArray(rowMajor);
+        lightgbmlib.delete_intArray(chunkSizes);
 
         assertThat(returnCodeLGBM).as("LightGBM return code").isEqualTo(0);
     }

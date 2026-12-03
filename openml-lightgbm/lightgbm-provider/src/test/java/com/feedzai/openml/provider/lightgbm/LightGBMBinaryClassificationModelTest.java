@@ -302,7 +302,8 @@ public class LightGBMBinaryClassificationModelTest {
                     "");
             swig.saveModelToDisk(tempDirPath.resolve(secondModelFilename));
 
-            // Compare generated model files with the round-trip read+write models generated with LightGBM v3.0.0
+            // Compare generated model files with the round-trip read+write reference models
+            // (LightGBM v3.0.0 output; since LightGBM 4 only the header differs: version=v4).
 
             // Compare the rewritten models:
             assertEqualFileContents(

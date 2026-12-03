@@ -15,7 +15,7 @@
 
     <groupId>com.feedzai.openml.lightgbm</groupId>
     <artifactId>lightgbm-lib</artifactId>
-    <version>v0.9.14</version>
+    <version>v1.0.0</version>
 
     <packaging>jar</packaging>
     <name>Openml LightGBM lib</name>
@@ -33,8 +33,9 @@
         <!-- Feedzai's FairGBM! -->
         <lightgbm.repo.url>https://github.com/feedzai/fairgbm.git</lightgbm.repo.url>
 
-        <lightgbm.version>v0.9.14</lightgbm.version>
-        <lightgbmlib.version>v0.9.14</lightgbmlib.version>
+        <!-- EXPERIMENTAL: fairgbm commit of the LightGBM v4.7.0 port (RLAB-357); replace with the v1.0.0 tag -->
+        <lightgbm.version>91459af478cab3c160728df0f6a9fc39d6576822</lightgbm.version>
+        <lightgbmlib.version>v1.0.0</lightgbmlib.version>
     </properties>
 
     <build>

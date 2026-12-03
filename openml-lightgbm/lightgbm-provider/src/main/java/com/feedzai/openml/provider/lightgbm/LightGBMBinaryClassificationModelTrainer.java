@@ -278,6 +278,8 @@ final class LightGBMBinaryClassificationModelTrainer {
 
         /// First generate the array that has the chunk sizes for `LGBM_DatasetCreateFromMats`.
         final SWIGTYPE_p_int swigChunkSizesArray = genSWIGFeatureChunkSizesArray(swigTrainData, numFeatures);
+        /// LightGBM >= 4 takes the layout per chunk (int* is_row_major): all chunks are row-major.
+        final SWIGTYPE_p_int swigRowMajorArray = genSWIGRowMajorArray(swigTrainData);
 
         /// Now create the LightGBM Dataset itself from the chunks:
         logger.debug("Creating LGBM_Dataset from chunked data...");
@@ -287,11 +289,12 @@ final class LightGBMBinaryClassificationModelTrainer {
                 lightgbmlibConstants.C_API_DTYPE_FLOAT64,
                 swigChunkSizesArray,
                 numFeatures,
-                1, // rowMajor.
+                swigRowMajorArray, // rowMajor, per chunk.
                 trainParams, // parameters.
                 null, // No alignment with other datasets.
                 swigTrainData.swigOutDatasetHandlePtr // Output LGBM Dataset
         );
+        lightgbmlib.delete_intArray(swigRowMajorArray);
         if (returnCodeLGBM == -1) {
             logger.error("Could not create LightGBM dataset.");
             throw new LightGBMException();
@@ -300,6 +303,24 @@ final class LightGBMBinaryClassificationModelTrainer {
         swigTrainData.initSwigDatasetHandle();
         swigTrainData.releaseSwigTrainFeaturesChunkedArray();
         lightgbmlib.delete_intArray(swigChunkSizesArray);
+    }
+
+    /**
+     * Generates a SWIG array of ints that marks every train chunk as row-major.
+     * <p>
+     * Since LightGBM 4, {@code LGBM_DatasetCreateFromMats} takes the layout of each chunk instead of a single flag.
+     * The caller owns the array and must free it with {@code lightgbmlib.delete_intArray}.
+     *
+     * @param swigTrainData SWIGTrainData object.
+     * @return SWIG (int*) array with one row-major flag (1) per chunk.
+     */
+    private static SWIGTYPE_p_int genSWIGRowMajorArray(final SWIGTrainData swigTrainData) {
+        final long numChunks = swigTrainData.swigFeaturesChunkedArray.get_chunks_count();
+        final SWIGTYPE_p_int swigRowMajorArray = lightgbmlib.new_intArray(numChunks);
+        for (int i = 0; i < numChunks; ++i) {
+            lightgbmlib.intArray_setitem(swigRowMajorArray, i, 1);
+        }
+        return swigRowMajorArray;
     }
 
     /**
